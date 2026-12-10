@@ -53,7 +53,7 @@ footer{background:#12163B;color:#aab0d6;padding:30px 0;font-size:14px}
 footer a{color:#fff}.stage{transition:transform .2s ease-out}
 
 .btn.o{color:var(--ink)}.btn.v{color:#fff}.tg{border:0;background:#ffffff26;color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;flex:none;transition:.2s}.tg:hover{background:#ffffff44;transform:rotate(20deg)}
-html,body{overflow-x:hidden}img,canvas{max-width:100%}input,select,textarea{min-width:0}
+html,body{overflow-x:hidden;overflow-x:clip}img,canvas{max-width:100%}input,select,textarea{min-width:0}
 [data-theme=dark]{--bg:#0B0E24;--ink:#E8EBFF;--mut:#A6ADD6;--line:#2A3166;color-scheme:dark}
 [data-theme=dark] .box,[data-theme=dark] .c,[data-theme=dark] details{background:#141A3F;border-color:#2A3166}
 [data-theme=dark] .drop{background:linear-gradient(#1A2150,#141A3F);border-color:#5a52c9}[data-theme=dark] .drop:hover,[data-theme=dark] .drop.on{background:#222a66}
@@ -68,3 +68,4 @@ html,body{overflow-x:hidden}img,canvas{max-width:100%}input,select,textarea{min-
 [hidden]{display:none!important}.mk span{flex-basis:100%}@media(min-width:821px){.mk span{flex-basis:auto}}@media(max-width:820px){nav a{padding:5px 10px;font-size:15px}}
 .grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}#grid.grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}@media(max-width:420px){.grid,.steps3{grid-template-columns:1fr}}
 @media(max-width:820px){.ba{flex-direction:column}}
+.saved em,.fc em{color:#12163B}@media(max-width:820px){.btn.s{padding:10px 14px}}
