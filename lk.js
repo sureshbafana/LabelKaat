@@ -96,7 +96,8 @@ function initCrop(p){const PL={amazon:['am','Amazon'],flipkart:['fk','Flipkart']
  $('#dl').onclick=async()=>{const b=$('#dl');b.disabled=true;try{const r=await pages();if(r){const pdf=await PDFLib.PDFDocument.create();for(const bl of r.out){const img=await pdf.embedPng(new Uint8Array(await bl.arrayBuffer())),pg=pdf.addPage([r.o.w*72,r.o.h*72]);pg.drawImage(img,{x:0,y:0,width:r.o.w*72,height:r.o.h*72})}
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await pdf.save()],{type:'application/pdf'}));a.download=`${p}-labels.pdf`;a.click();done=true;summ();burst();toast(`✓ ${r.out.length} labels ready`)}}catch(e){toast('Something went wrong while making the PDF.')}b.disabled=false};
  $('#pr').onclick=async()=>{const b=$('#pr');b.disabled=true;try{const r=await pages();if(r){await printImgs(r.out,r.o.w,r.o.h);done=true;burst()}}catch(e){toast('Something went wrong while preparing the print.')}b.disabled=false;summ()};
- segAll();prev()}
+
+ HD.take().then(fs=>{fs=fs.filter(f=>/pdf/i.test(f.type)||/\.pdf$/i.test(f.name));if(fs.length)load(fs)});segAll();prev()}
 
 function printImgs(blobs,w,h){return new Promise(res=>{const urls=blobs.map(b=>URL.createObjectURL(b)),st=document.createElement('style'),pa=document.createElement('div');pa.id='pa';
  st.textContent=`#pa{display:none}@media print{@page{size:${w}in ${h}in;margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important}body>*:not(#pa){display:none!important}#pa{display:block!important}#pa .p{width:${w}in;height:calc(${h}in - .02in);overflow:hidden;break-after:page;page-break-after:always}#pa .p:last-child{break-after:auto;page-break-after:auto}#pa img{display:block;width:100%;height:100%;max-width:none}}`;
@@ -107,8 +108,19 @@ function printImgs(blobs,w,h){return new Promise(res=>{const urls=blobs.map(b=>U
 function seg(id){const s=$(id);if(!s||s.tagName!=='SELECT'||s.dataset.seg)return;s.dataset.seg=1;const d=document.createElement('div');d.className='seg';d.setAttribute('role','radiogroup');d.setAttribute('aria-label',s.getAttribute('aria-label')||'Options');
  const draw=()=>[...d.children].forEach(b=>b.setAttribute('aria-checked',b.dataset.v===s.value));[...s.options].forEach(o=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.dataset.v=o.value;b.textContent=o.textContent;b.onclick=()=>{s.value=o.value;s.dispatchEvent(new Event('input',{bubbles:true}));draw()};d.append(b)});
  s.after(d);s.hidden=true;s.addEventListener('input',draw);s._draw=draw;draw()}
-const segAll=()=>['#sz','#md','#fm','#lv','#ps','#or','#mg','#ec','#al','#bd','#wh','#an'].forEach(seg);
+const segAll=()=>['#sz','#md','#fm','#lv','#ps','#or','#mg','#ec','#al','#bd','#wh','#an','#dot','#eye','#pp','#idsz','#idfit','#gm'].forEach(seg);
 function burst(){const c=['#FFD60A','#101216','#2D5BFF','#0A9E5C'];for(let i=0;i<22;i++){const e=document.createElement('i');e.className='bst';const a=Math.random()*6.28,r=60+Math.random()*120;e.style.cssText=`left:50%;top:60%;background:${c[i%4]};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r-60}px`;document.body.appendChild(e);setTimeout(()=>e.remove(),950)}}
+
+const HD={db:()=>new Promise((r,j)=>{const q=indexedDB.open('lk',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}),
+ async put(fs){try{const d=await HD.db(),t=d.transaction('h','readwrite');t.objectStore('h').put(fs,'files');await new Promise((r,j)=>{t.oncomplete=r;t.onerror=j})}catch(e){}},
+ async take(){try{const d=await HD.db();return await new Promise(r=>{const t=d.transaction('h','readwrite'),s=t.objectStore('h'),g=s.get('files');g.onsuccess=()=>{s.delete('files');r(g.result||[])};g.onerror=()=>r([])})}catch(e){return[]}}};
+function initSmart(){const el=$('#smart');if(!el)return;
+ el.innerHTML=`<label class="drop" id="dz"><svg class="up" viewBox="0 0 48 48" width="46" height="46"><path d="M12 6h18l8 8v28H12z" fill="#fff" stroke="#101216" stroke-width="2.5"/><path d="M24 36V22m-6 6l6-6 6 6" stroke="#2D5BFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><input id="file" type="file" multiple accept="application/pdf,image/*"><b>Drop any file here</b><span>PDF or photo. We show what you can do with it.</span></label><div id="sg"></div>`;
+ const TL={pdf:[['amazon.html','📦','Amazon label'],['flipkart.html','🛒','Flipkart label'],['meesho.html','🛍️','Meesho label'],['merge-pdf.html','🧩','Merge'],['split-pdf.html','✂️','Split'],['compress-pdf.html','🗜️','Compress'],['pdf-to-image.html','🖼️','To images']],img:[['image-resizer.html','📐','Resize'],['compress-image.html','🗜️','Compress'],['image-converter.html','🔁','Convert'],['image-to-pdf.html','📄','To PDF'],['passport-photo-maker.html','🪪','Passport photo'],['id-card-print.html','💳','ID card print']]};
+ const show=fs=>{const pdf=fs.filter(f=>/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)),img=fs.filter(f=>/^image\//.test(f.type));if(!pdf.length&&!img.length)return toast('Drop a PDF or a photo.');
+  const kind=pdf.length>=img.length?'pdf':'img',use=kind==='pdf'?pdf:img;$('#sg').innerHTML=`<div class="grp"><h4>${use.length} ${kind==='pdf'?'PDF':'photo'} file${use.length>1?'s':''}: what do you want to do?</h4><div class="tiles">${TL[kind].map(([u,i,l])=>`<button type="button" class="tile" data-u="${u}"><i>${i}</i>${l}</button>`).join('')}</div></div>`;
+  $('#sg').onclick=async e=>{const b=e.target.closest('.tile');if(b){await HD.put(use);location.href=b.dataset.u}}};
+ $('#file').onchange=e=>show([...e.target.files]);const dz=$('#dz');['dragover','dragenter'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('on')}));['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('on')}));dz.addEventListener('drop',e=>show([...e.dataTransfer.files]))}
 /* ---------- Card Maker ---------- */
 function initCards(){const SUG=[['Honest review','Enjoyed your order?','Please leave an honest review. Thank you!'],['Thank you','Thank you!','We pack every order with care.'],['Need help?','Need help?','Message us before returning. We will fix it.'],['Storage tip','Storage tip','Keep in a cool, dry place. Seal the pack after use.']];
  let cur={...(cards().find(c=>c.id===activeId())||cards()[0])},t;
@@ -141,7 +153,7 @@ function initCards(){const SUG=[['Honest review','Enjoyed your order?','Please l
 /* ---------- Merge PDF ---------- */
 function initMerge(){let files=[];$('#app').innerHTML=`<div class="box"><label class="drop" id="dz"><input id="file" type="file" accept="application/pdf" multiple><b>Drop PDF files here</b><span>Add as many as you need, then arrange the order.</span></label><div id="list"></div><div class="acts"><button class="btn v" id="go" disabled>Merge and download</button></div></div>`;
  const show=()=>{$('#list').innerHTML=files.map((f,i)=>`<div class="saved"><b>${i+1}. ${f.name}</b><button class="btn o s" data-u="${i}">↑</button><button class="btn o s" data-d="${i}">↓</button><button class="btn o s" data-x="${i}">Remove</button></div>`).join('');$('#go').disabled=files.length<2};
- const add=l=>{files.push(...l.filter(f=>f.type==='application/pdf'));show()};$('#file').onchange=e=>add([...e.target.files]);
+ const add=l=>{files.push(...l.filter(f=>f.type==='application/pdf'));show()};$('#file').onchange=e=>add([...e.target.files]);HD.take().then(fs=>{if(fs.length)add(fs)});
  $('#dz').addEventListener('dragover',e=>e.preventDefault());$('#dz').addEventListener('drop',e=>{e.preventDefault();add([...e.dataTransfer.files])});
  $('#list').onclick=e=>{const d=e.target.dataset,sw=(a,b)=>{if(files[b])[files[a],files[b]]=[files[b],files[a]]};if(d.u>0)sw(+d.u,d.u-1);if(d.d!=null)sw(+d.d,+d.d+1);if(d.x!=null)files.splice(d.x,1);show()};
  $('#go').onclick=async()=>{const out=await PDFLib.PDFDocument.create();for(const f of files){const s=await PDFLib.PDFDocument.load(await f.arrayBuffer());(await out.copyPages(s,s.getPageIndices())).forEach(p=>out.addPage(p))}
@@ -153,4 +165,4 @@ async function needPdf(){try{const m=await import('./lib/pdf.min.mjs');window.pd
 async function need(k){for(const u of LIBS[k])try{await addJs(u);return u}catch(e){}return null}
 (async()=>{site();const fail=()=>{$('#app').innerHTML='<div class="box"><b>The PDF engine could not load.</b><p>Please check your internet connection and reload this page.</p></div>'};
  if(['amazon','flipkart','meesho'].includes(PAGE)){if(!await needPdf()||!await need('lib'))return fail();initCrop(PAGE)}
- if(PAGE==='cards')initCards();if(PAGE==='merge'){if(!await need('lib'))return fail();initMerge()}})();
+ if(PAGE==='home'||PAGE==='tools')initSmart();if(PAGE==='cards')initCards();if(PAGE==='merge'){if(!await need('lib'))return fail();initMerge()}})();
