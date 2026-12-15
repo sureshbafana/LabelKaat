@@ -1,25 +1,24 @@
 # LabelKaat
+> Free browser tools for online sellers and everyone. Files are processed on the device and never uploaded. Created by Suresh Bafana.
 
-> Free browser tools for online sellers and everyone else. Files are processed on the user's device and are never uploaded. No login.
-
-LabelKaat is created by Suresh Bafana. Site: https://sureshbafana.github.io/LabelKaat/
-
-## Seller tools
-- [Amazon label crop](https://sureshbafana.github.io/LabelKaat/amazon.html): crop Amazon shipping label PDFs to 4x6, A6, A5 or A4 and add item details under each label
-- [Flipkart label crop](https://sureshbafana.github.io/LabelKaat/flipkart.html): keep only the label, remove the invoice half
-- [Meesho label crop](https://sureshbafana.github.io/LabelKaat/meesho.html): automatic crop for Meesho label PDFs
-- [Card maker](https://sureshbafana.github.io/LabelKaat/card-maker.html): thank-you and review cards printed under labels
-
-## QR and codes
-- [QR and barcode studio](https://sureshbafana.github.io/LabelKaat/barcode-qr-generator.html): QR for links, image links, WhatsApp number or group, UPI, Wi-Fi, contact, map; custom dot styles and gradients; barcodes Code 128, EAN-13, UPC-A
-- [UPI payment QR](https://sureshbafana.github.io/LabelKaat/upi-qr-code-generator.html)
-- [WhatsApp link and QR](https://sureshbafana.github.io/LabelKaat/whatsapp-qr-link-generator.html)
-
-## Images
-- [Image resizer](https://sureshbafana.github.io/LabelKaat/image-resizer.html), [compress image](https://sureshbafana.github.io/LabelKaat/compress-image.html), [image converter](https://sureshbafana.github.io/LabelKaat/image-converter.html), [passport photo maker](https://sureshbafana.github.io/LabelKaat/passport-photo-maker.html), [ID card print](https://sureshbafana.github.io/LabelKaat/id-card-print.html)
-
-## PDF
-- [Merge](https://sureshbafana.github.io/LabelKaat/merge-pdf.html), [split](https://sureshbafana.github.io/LabelKaat/split-pdf.html), [compress](https://sureshbafana.github.io/LabelKaat/compress-pdf.html), [image to PDF](https://sureshbafana.github.io/LabelKaat/image-to-pdf.html), [PDF to image](https://sureshbafana.github.io/LabelKaat/pdf-to-image.html)
-
-## Calculators
-- [GST calculator](https://sureshbafana.github.io/LabelKaat/gst-calculator.html)
+## Tools
+- [Auto Label Crop](https://sureshbafana.github.io/LabelKaat/labels.html): Any marketplace. Detected for you. Pack list included.
+- [Amazon Label Crop](https://sureshbafana.github.io/LabelKaat/amazon.html): Crop labels, add item details.
+- [Flipkart Label Crop](https://sureshbafana.github.io/LabelKaat/flipkart.html): Keep the label, drop the invoice.
+- [Meesho Label Crop](https://sureshbafana.github.io/LabelKaat/meesho.html): Automatic crop for Meesho PDFs.
+- [QR & Barcode Studio](https://sureshbafana.github.io/LabelKaat/barcode-qr-generator.html): Link, image, WhatsApp, UPI, Wi-Fi. Custom designs.
+- [UPI Payment QR](https://sureshbafana.github.io/LabelKaat/upi-qr-code-generator.html): UPI ID and amount to a printable card.
+- [WhatsApp Link & QR](https://sureshbafana.github.io/LabelKaat/whatsapp-qr-link-generator.html): Number or group link to link and QR.
+- [Image Resizer](https://sureshbafana.github.io/LabelKaat/image-resizer.html): Exact size and weight for product photos.
+- [Compress Image](https://sureshbafana.github.io/LabelKaat/compress-image.html): Get a photo under 50 KB, 100 KB, 200 KB.
+- [Image Converter](https://sureshbafana.github.io/LabelKaat/image-converter.html): JPG, PNG and WebP both ways.
+- [Passport Photo](https://sureshbafana.github.io/LabelKaat/passport-photo-maker.html): Passport size photos on a 4×6 or A4 sheet.
+- [ID Card Print](https://sureshbafana.github.io/LabelKaat/id-card-print.html): Front and back on one A4 page.
+- [Merge PDF](https://sureshbafana.github.io/LabelKaat/merge-pdf.html): Many PDFs into one.
+- [Split PDF](https://sureshbafana.github.io/LabelKaat/split-pdf.html): Pick pages from page previews.
+- [Compress PDF](https://sureshbafana.github.io/LabelKaat/compress-pdf.html): Make a PDF smaller.
+- [Image to PDF](https://sureshbafana.github.io/LabelKaat/image-to-pdf.html): Photos into one PDF.
+- [PDF to Image](https://sureshbafana.github.io/LabelKaat/pdf-to-image.html): Every page as JPG or PNG.
+- [Card Maker](https://sureshbafana.github.io/LabelKaat/card-maker.html): Thank-you or review card for packages.
+- [Bulk Barcode Labels](https://sureshbafana.github.io/LabelKaat/bulk-barcode-labels.html): Paste a list. Print a full sheet or roll.
+- [Chrome extension](https://sureshbafana.github.io/LabelKaat/chrome-extension.html): Open any PDF label in one click.

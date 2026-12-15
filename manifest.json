@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "LabelKaat: Open PDF labels",
+  "short_name": "LabelKaat",
+  "version": "1.0.0",
+  "description": "Open the PDF you are viewing in LabelKaat. Amazon, Flipkart and Meesho labels are detected and cropped automatically.",
+  "minimum_chrome_version": "110",
+  "permissions": ["activeTab", "scripting", "tabs", "contextMenus"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open this PDF in LabelKaat", "default_icon": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" } },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}
