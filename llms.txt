@@ -34,6 +34,12 @@
 - [Passport photo](https://sureshbafana.github.io/LabelKaat/passport-photo-maker.html): A print sheet of passport-size photos.
 - [ID card print](https://sureshbafana.github.io/LabelKaat/id-card-print.html): Front and back on one A4 page.
 
+## Guides
+- [Print 4×6 labels on a thermal printer](https://sureshbafana.github.io/LabelKaat/print-shipping-label-4x6-thermal-printer.html): Windows and Chrome settings, and what to check when the label is cut or tiny.
+- [Print 4 labels on one A4 sheet](https://sureshbafana.github.io/LabelKaat/print-4-labels-on-a4-sheet.html): For sticker sheets and plain paper, including half-used sheets.
+- [Separate the label and the invoice](https://sureshbafana.github.io/LabelKaat/separate-label-and-invoice-pdf.html): Labels on stickers, invoices on plain paper, both in the same order.
+- [लेबल क्रॉप कैसे करें](https://sureshbafana.github.io/LabelKaat/label-crop-kaise-kare.html): Amazon, Flipkart और Meesho के लेबल की पूरी जानकारी हिंदी में।
+
 ## Notes
 - Independent. Not affiliated with Amazon, Flipkart or Meesho.
 - Free, no login.

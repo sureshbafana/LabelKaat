@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>LabelKaat</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><a id="home" href="#"><img src="logo.svg" alt="" width="28" height="28">LabelKaat</a><button id="qb" class="ib" type="button" aria-expanded="false" aria-controls="qr"></button></header>
+<main>
+<section id="now" aria-live="polite"></section>
+<section id="qr" hidden><canvas id="qc" width="440" height="440" role="img" aria-label="QR code of this page"></canvas><p>Scan to open this page on your phone.</p><button class="btn" id="qd" type="button">Save QR picture</button></section>
+<label class="find"><input id="q" type="search" placeholder="Search tools" aria-label="Search tools" autocomplete="off"></label>
+<nav id="tools" aria-label="Tools"></nav><p id="no" hidden>No tool matches that.</p>
+</main>
+<footer><label><input type="checkbox" id="auto">Crop straight away when I open this on a PDF</label><p><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>K</kbd> crops the PDF in this tab</p></footer>
+<script src="qr.js"></script><script src="tools.js"></script><script src="popup.js"></script>
+</body></html>

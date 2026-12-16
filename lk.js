@@ -1,5 +1,5 @@
 'use strict';
-/* LabelKaat v10: shared code, label crop, card maker */
+/* LabelKaat v12: shared code, label crop, card maker */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],SC=4,FF='Hind,"Noto Sans Devanagari",Arial,sans-serif',PAGE=document.body.dataset.page;
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ic=n=>`<svg class="i" aria-hidden="true"><use href="#s-${n}"/></svg>`;
@@ -11,7 +11,11 @@ function dropZone(dz,cb){['dragover','dragenter'].forEach(v=>dz.addEventListener
 
 /* ---------- Header, menu, search ---------- */
 function site(){
- $('#tg').onclick=()=>{const r=document.documentElement,n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('lk.theme',n)}catch(e){}};
+ const tg=$('#tg'),root=document.documentElement,state=()=>tg.setAttribute('aria-checked',root.dataset.theme==='dark');state();
+ tg.onclick=()=>{const n=root.dataset.theme==='dark'?'light':'dark',set=()=>{root.dataset.theme=n;state();$('meta[name=theme-color]').content=n==='dark'?'#0B0C17':'#3524C4';try{localStorage.setItem('lk.theme',n)}catch(e){}};
+  if(!document.startViewTransition||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return set();
+  const h=document.createElement('div');h.id='heat';root.classList.add('sweep');const v=document.startViewTransition(()=>{set();document.body.append(h)}),end=()=>{h.remove();root.classList.remove('sweep')};v.ready.catch(()=>0);v.finished.then(end,end)};
+ const lg=$('.lng');if(lg)lg.addEventListener('click',()=>{try{localStorage.setItem('lk.lang',lg.hreflang)}catch(e){}});
  const menu=$('#menu'),mb=$('#mb'),shut=()=>{$$('.dd[open]',menu).forEach(d=>d.open=false);menu.classList.remove('open');mb.setAttribute('aria-expanded','false')};
  mb.onclick=()=>{const o=menu.classList.toggle('open');mb.setAttribute('aria-expanded',o)};
  $$('.dd',menu).forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$$('.dd[open]',menu).forEach(x=>{if(x!==d)x.open=false})}));
@@ -27,6 +31,9 @@ function site(){
   shut();const i=$('input',sd);i.value='';i.dispatchEvent(new Event('input'));sd.showModal();i.focus()};
  $('#sb').onclick=openS;
  addEventListener('keydown',e=>{if(e.key==='Escape')shut();if((e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))||(e.key.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey))){e.preventDefault();openS()}});
+ /* install as an app */
+ let ask;const ib=$$('[data-install]'),shown=()=>matchMedia('(display-mode:standalone)').matches;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ib.forEach(b=>b.classList.add('rdy'))});
+ ib.forEach(b=>b.onclick=async()=>{if(ask){const a=ask;ask=null;a.prompt();const r=await a.userChoice;if(r.outcome!=='accepted')ask=a}else toast(shown()?'LabelKaat is already open as an app.':/iPhone|iPad/.test(navigator.userAgent)?'Tap Share in Safari, then Add to Home Screen.':'Open the browser menu and choose Install LabelKaat, or Add to Home screen.')});addEventListener('appinstalled',()=>toast('LabelKaat is installed.'));
  /* tool filter on the home and tools pages */
  const dq=$('#dq');if(dq)dq.oninput=()=>{let n=0;$$('#dir .cat').forEach(c=>{const h=$('h3',c).textContent;let m=0;$$('.tl',c).forEach(a=>{const k=$(`#menu a[href="${a.getAttribute('href')}"]`)?.dataset.k||'';a.hidden=!hit(a.textContent+' '+k+' '+h,dq.value);if(!a.hidden)m++});c.hidden=!m;n+=m});$('#dn').hidden=n>0};
  addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
@@ -60,9 +67,10 @@ async function blank(p){const vp=p.getViewport({scale:.4}),c=mk(Math.ceil(vp.wid
 async function kind(p){const t=(await p.getTextContent()).items.map(i=>i.str).join(' ');if(t.includes('Tax Invoice/Bill of Supply'))return'ai';if(t.trim().length<40)return await blank(p)?'bl':'al';if(/Ship To:|amazon\.in/i.test(t)&&!t.includes('Tax Invoice'))return'al';if(/meesho/i.test(t))return'ms';return(t.includes('Tax Invoice')&&t.includes('Order Id'))||/Ordered through/.test(t)?'fk':'ot'}
 async function invBox(p,vp,s){const H=vp.height/SC;let top,bot;for(const it of(await p.getTextContent()).items){const q=it.str.trim();if(top==null&&q.startsWith('Sl.'))top=it.transform[5]+it.height;if(q.startsWith('Authorized Signatory'))bot=it.transform[5]-it.height*.2}
  if(top==null||bot==null)return bbox(s,0,s.H);return bbox(s,Math.max(0,(H-top-3)*SC|0),Math.min(s.H,(H-bot+7)*SC|0))}
+function cutRow(s){for(let y=0;y<s.H*.5;y++)if(s.cnt[y]&&s.mx[y]-s.mn[y]>.7*s.W)return y;return-1}
 async function content(o,withInv){if(o.sample)return sampleCanvas(o.p);const A=await page2c(o.d,o.a),s=scan(A.c);let b;
  if(o.k==='am'){const all=bbox(s,0,s.H);let cu=-1;for(let y=s.H*.35|0;y<s.H*.6;y++)if(s.cnt[y]>.85*all.w){cu=y;break}b=bbox(s,0,cu>0?cu-2:s.H)}
- else{let cu=-1;for(let y=0;y<s.H*.5;y++)if(s.cnt[y]&&s.mx[y]-s.mn[y]>.7*s.W){cu=y;break}b=bbox(s,0,cu>0?cu:s.H)}
+ else{const cu=cutRow(s);b=bbox(s,0,cu>0?cu:s.H)}
  if(b.w<20||b.h<20)return null;const lab=cut(A.c,b);if(o.k!=='am'||!o.b||!withInv)return lab;
  const B=await page2c(o.d,o.b),inv=cut(B.c,await invBox(B.p,B.vp,scan(B.c)),4),w=lab.width,hi=Math.round(inv.height*w/inv.width),g=Math.round(w*.05),c=mk(w,lab.height+g+hi),x=c.getContext('2d');
  x.drawImage(lab,0,0);x.setLineDash([16,10]);x.lineWidth=3;x.beginPath();x.moveTo(0,lab.height+g/2);x.lineTo(w,lab.height+g/2);x.stroke();x.drawImage(inv,0,lab.height+g,w,hi);return c}
@@ -84,12 +92,12 @@ function initCrop(p){const PL={amazon:['am','Amazon'],flipkart:['fk','Flipkart']
  <label class="f" for="k">Label size on page: <span id="kv">100</span>%</label><input id="k" type="range" min="60" max="180" value="100">
  ${p==='amazon'||p==='auto'?'<label class="sw"><input id="inv" type="checkbox" checked>Add item details under the label</label>':''}
  <label class="sw"><input id="inc" type="checkbox"${p==='meesho'?' checked':''}>Also include pages that are not recognised</label></div>
- ${p==='auto'?'<div class="grp"><h4>Print order</h4><select id="ord" aria-label="Print order"><option value="file">Same as the files</option><option value="plat">Group by marketplace</option></select></div>':''}<div class="grp"><h4>Pack list</h4><label class="sw"><input id="pl" type="checkbox">Print a pack list as the first page</label><div id="pk"></div><div class="acts"><button class="btn s" id="csv" disabled>Download pack list (CSV)</button></div></div><div class="grp"><h4>Thank-you card</h4><label class="sw"><input id="on" type="checkbox">Add my saved card under the label</label><div id="cf" hidden><label class="f" for="cs">Card</label><select id="cs"></select><p class="tip"><a href="card-maker.html">Create or edit cards</a>. They are saved in this browser.</p></div></div></div>
+ <div class="grp"><h4>Print order</h4><select id="ord" aria-label="Print order"><option value="file">Same as the files</option><option value="item">Same items together</option>${p==='auto'?'<option value="plat">Group by marketplace</option>':''}</select></div><div class="grp"><h4>Invoices</h4><p class="tip">Save the invoices as a separate PDF, in the same order as your labels. Print them on plain paper and pack one in each parcel.</p><div class="acts" style="margin-top:10px"><button class="btn s" id="iv" disabled>Download invoices (PDF)</button></div></div><div class="grp"><h4>Pack list</h4><label class="sw"><input id="pl" type="checkbox">Print a pack list as the first page</label><div id="pk"></div><div class="acts"><button class="btn s" id="csv" disabled>Download pack list (CSV)</button></div></div><div class="grp"><h4>Thank-you card</h4><label class="sw"><input id="on" type="checkbox">Add my saved card under the label</label><div id="cf" hidden><label class="f" for="cs">Card</label><select id="cs"></select><p class="tip"><a href="card-maker.html">Create or edit cards</a>. They are saved in this browser.</p></div></div></div>
  <div class="side"><div class="pv"><img id="pv" alt="Print preview"><div class="nav2"><button class="btn s" id="pp" aria-label="Previous label">${ic('left')}</button><span id="pc"></span><button class="btn s" id="pq" aria-label="Next label">${ic('right')}</button></div><label class="sw"><input id="sk" type="checkbox">Skip this label</label><small id="pn"></small></div>
  <div class="acts"><button class="btn v" id="pr" disabled>Print</button><button class="btn" id="dl" disabled>Download PDF</button><button class="btn" id="cn" hidden>Cancel</button></div><div id="bar"><i></i></div><p class="tip" id="bt"></p><p class="tip">In the print window, set Margins to None and Scale to 100%, and pick the same paper size.</p></div></div></div>`;
  $('#cs').innerHTML=cards().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('#cs').value=activeId();
  if(S.sz&&SZ[S.sz])$('#sz').value=S.sz;if(S.k)$('#k').value=S.k;if(S.cw)$('#cw').value=S.cw;if(S.ch)$('#ch').value=S.ch;if(S.nup)$('#nup').value=S.nup;if(S.cl)$('#cl').checked=true;if($('#inv')&&S.inv===false)$('#inv').checked=false;
- const all=()=>files.flatMap(f=>f.orders),match=o=>o.k===K||(K==='*'&&o.k!=='ot')||($('#inc').checked&&o.k==='ot'),vlist=()=>{let l=all().filter(match);if($('#ord')&&$('#ord').value==='plat'){const r={am:0,fk:1,ms:2,ot:3};l=[...l].sort((a,b)=>r[a.k]-r[b.k])}return l},cur=()=>vlist().filter(o=>!o.skip),withInv=()=>!$('#inv')||$('#inv').checked;
+ const all=()=>files.flatMap(f=>f.orders),match=o=>o.k===K||(K==='*'&&o.k!=='ot')||($('#inc').checked&&o.k==='ot'),vlist=()=>{let l=all().filter(match);const by=$('#ord').value;if(by==='plat'){const r={am:0,fk:1,ms:2,ot:3};l=[...l].sort((a,b)=>r[a.k]-r[b.k])}if(by==='item'){const r=o=>{const n=(o.items||[]).length;return n===1?0:n?1:2},k=o=>(o.items||[])[0]?.name||'';l=[...l].sort((a,b)=>r(a)-r(b)||k(a).localeCompare(k(b)))}return l},ready=async()=>{if($('#ord').value==='item')for(const o of all())if(!o.sample)await itemsOf(o)},cur=()=>vlist().filter(o=>!o.skip),withInv=()=>!$('#inv')||$('#inv').checked;
  const canNup=()=>['A4','Letter'].includes($('#sz').value);
  /* o = one label area, o.pw x o.ph = the sheet, o.n labels on it */
  function opts(){let[w,h]=SZ[$('#sz').value];if(!w){const cl=v=>Math.min(600,Math.max(30,+v||100))/25.4;w=cl($('#cw').value);h=cl($('#ch').value)}const n=canNup()?+$('#nup').value:1,o={dpi:Math.max(100,Math.min(300,Math.floor(Math.sqrt(36e6/(w*h))))),k:$('#k').value/100,card:$('#on').checked?cards().find(c=>c.id===$('#cs').value)||null:null,n,pw:w,ph:h,cols:1,rows:1,w,h,used:0,cl:$('#cl').checked};
@@ -98,15 +106,15 @@ function initCrop(p){const PL={amazon:['am','Amazon'],flipkart:['fk','Flipkart']
   for(let i=0;i<o.n;i++){const cx=(i%o.cols)*cw,cy=Math.floor(i/o.cols)*ch;if(cells[i])x.drawImage(await compose(cells[i],o,dpi),cx,cy,cw,ch);if(i===hot){x.strokeStyle='#3D2BD6';x.lineWidth=3;x.strokeRect(cx+3,cy+3,cw-6,ch-6)}}
   if(o.cl){x.setLineDash([dpi*.08,dpi*.06]);x.strokeStyle='#777';x.lineWidth=Math.max(1,dpi/150);x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);if(o.rows>1){x.moveTo(0,H/2);x.lineTo(W,H/2)}x.stroke()}return c}
  const getPc=async o=>{if(o.pc===undefined){o.pc=await content(o,withInv());if(!o.pc)o.skip=true;kept.push(o);while(kept.length>10)delete kept.shift().pc}return o.pc};
- function ph(){const c=mk(800,1150),x=c.getContext('2d');x.fillStyle='#C6CADA';for(let i=0;i<40;i++)x.fillRect(40+i*17,40,i%3?6:12,230);x.fillStyle='#E4E7F0';[[320,420],[380,300],[440,520]].forEach(([y,w])=>x.fillRect(40,y,w,28));x.fillStyle='#565A73';x.font='600 44px '+FF;x.fillText('Your label shows here',40,600);x.fillStyle='#E4E7F0';x.fillRect(40,650,720,3);for(let y=700;y<1100;y+=50)x.fillRect(40,y,y%100?560:680,18);return c}
+ function ph(){const c=mk(800,1150),x=c.getContext('2d');x.fillStyle='#C6CADA';for(let i=0;i<40;i++)x.fillRect(40+i*17,40,i%3?6:12,230);x.fillStyle='#E4E7F0';[[320,420],[380,300],[440,520]].forEach(([y,w])=>x.fillRect(40,y,w,28));x.fillStyle='#565A73';x.font='600 44px '+FF;x.fillText((window.trHi||String)('Your label shows here'),40,600);x.fillStyle='#E4E7F0';x.fillRect(40,650,720,3);for(let y=700;y<1100;y+=50)x.fillRect(40,y,y%100?560:680,18);return c}
  const fl=()=>$('#fl').innerHTML=files.map((f,i)=>`<div class="fc"><span>${esc(f.name)}</span><em>${f.orders.length} label${f.orders.length===1?'':'s'}</em>${EX(i)}</div>`).join('');
  const PN={am:'Amazon',fk:'Flipkart',ms:'Meesho',ot:'Other'},pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
  function summ(){const n=cur().length,v=vlist().length,oth=all().length-v,sk=v>n?` ${v-n} skipped.`:'';let s='';if(files.length)s=n?`${pl(n,(NM?NM+' ':'')+'label')} ready.${sk}${oth?` ${pl(oth,'other page')} left out.`:''}`:oth?`No ${NM} labels found. ${pl(oth,'page')} may be from another marketplace. Try Auto label crop.`:v?'All labels are skipped.':'No labels found in these files.';
   if(p==='auto'&&n){const c={};cur().forEach(o=>c[o.k]=(c[o.k]||0)+1);s=`${pl(n,'label')} ready: ${Object.entries(c).map(([k,v])=>`${v} ${PN[k]}`).join(', ')}.${sk}`}$('#sum').textContent=s;
-  $('#pr').disabled=$('#dl').disabled=!n;[...$('#stp').children].forEach((l,i)=>l.className=i<(n?1:0)+(done?2:0)?'done':i===(n?(done?3:1):0)?'on':'')}
+  $('#pr').disabled=$('#dl').disabled=!n;$('#iv').disabled=!cur().some(o=>!o.sample&&o.k!=='ot');[...$('#stp').children].forEach((l,i)=>l.className=i<(n?1:0)+(done?2:0)?'done':i===(n?(done?3:1):0)?'on':'')}
  function save(){LS.set('lk.set',{sz:$('#sz').value,k:$('#k').value,cw:$('#cw').value,ch:$('#ch').value,nup:$('#nup').value,cl:$('#cl').checked,inv:$('#inv')?$('#inv').checked:S.inv})}
  let run=0;
- function prev(){clearTimeout(t);t=setTimeout(async()=>{const me=++run;await document.fonts.load('700 20px Hind');const v=vlist();idx=Math.max(0,Math.min(idx,v.length-1));const o=v[idx];if(o)await getPc(o);const op=opts(),l=cur(),at=o?l.indexOf(o):-1;let cv,cap=`${op.pw.toFixed(1)} × ${op.ph.toFixed(1)} in`;
+ function prev(){clearTimeout(t);t=setTimeout(async()=>{const me=++run;await document.fonts.load('700 20px Hind');await ready();const v=vlist();idx=Math.max(0,Math.min(idx,v.length-1));const o=v[idx];if(o)await getPc(o);const op=opts(),l=cur(),at=o?l.indexOf(o):-1;let cv,cap=`${op.pw.toFixed(1)} × ${op.ph.toFixed(1)} in`;
   if(op.n>1&&at>=0){const s=Math.floor((at+op.used)/op.n),cells=[];for(let i=0;i<op.n;i++){const q=l[s*op.n+i-op.used];cells.push(q&&await getPc(q)||null)}cv=await sheet(cells,op,80,(at+op.used)%op.n);cap=`Sheet ${s+1} of ${Math.ceil((l.length+op.used)/op.n)}, ${cap}`}
   else if(op.n>1)cv=await sheet(Array.from({length:op.n},(_,i)=>i<op.used?null:o&&o.pc||ph()),op,80);else cv=await compose(o&&o.pc||ph(),op,80);
   if(me!==run)return;$('#pv').src=cv.toDataURL();$('#pv').style.opacity=o&&o.skip?.35:1;$('#pn').textContent=cap;$('#pc').textContent=v.length?`Label ${idx+1} of ${v.length}`:'Example layout';
@@ -129,7 +137,7 @@ function initCrop(p){const PL={amazon:['am','Amazon'],flipkart:['fk','Flipkart']
  let pkT;function refreshPack(){clearTimeout(pkT);pkT=setTimeout(async()=>{const box=$('#pk');if(!cur().length){box.innerHTML='';$('#csv').disabled=true;return}const pk=await packList();$('#csv').disabled=!pk.rows.length;
   box.innerHTML=pk.rows.length?`<table class="pt">${pk.rows.slice(0,6).map(r=>`<tr><td>${esc(r.name.slice(0,72))}<br><small>${r.plat}</small></td><td>× ${r.qty}</td></tr>`).join('')}</table>${pk.rows.length>6?`<p class="tip">+ ${pk.rows.length-6} more items</p>`:''}${pk.miss?`<p class="note bad">Items could not be read on ${pl(pk.miss,'label')}. Check ${pk.miss===1?'it':'them'} by hand.</p>`:''}`:'<p class="tip">Item names are read from Amazon invoices and Flipkart labels. None were found here.</p>'},250)}
  const png=c=>new Promise(r=>c.toBlob(r,'image/png'));
- async function pages(){await document.fonts.load('700 20px Hind');const o=opts(),l=cur(),out=[];stop=false;$('#cn').hidden=false;if($('#pl').checked){const pk=await packList();if(pk.rows.length)out.push(await png(packCanvas(pk,{w:o.pw,h:o.ph},o.dpi)));else toast('No item names were found, so the pack list is left out.')}
+ async function pages(){await document.fonts.load('700 20px Hind');await ready();const o=opts(),l=cur(),out=[];stop=false;$('#cn').hidden=false;if($('#pl').checked){const pk=await packList();if(pk.rows.length)out.push(await png(packCanvas(pk,{w:o.pw,h:o.ph},o.dpi)));else toast('No item names were found, so the pack list is left out.')}
   let cells=Array(o.used).fill(null),lab=0;const flush=async()=>{while(cells.length<o.n)cells.push(null);out.push(await png(await sheet(cells,o,o.dpi)));cells=[]};
   for(let i=0;i<l.length&&!stop;i++){const ct=await content(l[i],withInv());if(ct){cells.push(ct);lab++;if(cells.length===o.n)await flush()}$('#bar i').style.width=(i+1)/l.length*100+'%';$('#bt').textContent=`Preparing label ${i+1} of ${l.length}`;await new Promise(r=>setTimeout(r))}
   if(!stop&&cells.some(Boolean))await flush();$('#cn').hidden=true;$('#bt').textContent='';$('#bar i').style.width='0';return stop?null:{o,out,lab}}
@@ -144,8 +152,19 @@ function initCrop(p){const PL={amazon:['am','Amazon'],flipkart:['fk','Flipkart']
  const save1=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
  $('#dl').onclick=async()=>{const b=$('#dl');b.disabled=true;try{const r=await pages();if(r){const pdf=await PDFLib.PDFDocument.create();for(const bl of r.out){const img=await pdf.embedPng(new Uint8Array(await bl.arrayBuffer())),pg=pdf.addPage([r.o.pw*72,r.o.ph*72]);pg.drawImage(img,{x:0,y:0,width:r.o.pw*72,height:r.o.ph*72})}
    save1(new Blob([await pdf.save()],{type:'application/pdf'}),`${p==='auto'?'all':p}-labels.pdf`);done=true;toast(`PDF ready: ${pl(r.lab,'label')} on ${pl(r.out.length,'page')}`)}}catch(e){console.error(e);toast('Something went wrong while making the PDF.')}b.disabled=false;$('#cn').hidden=true;summ()};
+ /* original invoice pages, not pictures, so they stay sharp */
+ async function invoices(){await ready();const doc=await PDFLib.PDFDocument.create(),src=new Map();let n=0,miss=0;const l=cur().filter(o=>!o.sample&&o.k!=='ot');
+  for(const[i,o]of l.entries()){$('#bar i').style.width=(i+1)/l.length*100+'%';$('#bt').textContent=`Collecting invoice ${i+1} of ${l.length}`;if(!src.has(o.d))src.set(o.d,await PDFLib.PDFDocument.load(await o.d.getData(),{ignoreEncryption:true}));const s=src.get(o.d);
+   if(o.k==='am'){if(!o.b){miss++;continue}const[pg]=await doc.copyPages(s,[o.b-1]);doc.addPage(pg);n++}
+   else{const A=await page2c(o.d,o.a),r=scan(A.c),cu=cutRow(r),low=cu>0?bbox(r,cu+4,r.H):null;if(!low||low.h<200){miss++;continue}const[pg]=await doc.copyPages(s,[o.a-1]),bx=pg.getCropBox();if(!pg.getRotation().angle)pg.setCropBox(bx.x,bx.y,bx.width,bx.height-cu/SC);doc.addPage(pg);n++}
+   await new Promise(r=>setTimeout(r))}
+  $('#bar i').style.width='0';$('#bt').textContent='';if(!n)return toast('No invoices were found in these files.');save1(new Blob([await doc.save()],{type:'application/pdf'}),'invoices.pdf');toast(`${pl(n,'invoice')} saved.${miss?` ${pl(miss,'label')} had no invoice.`:''}`)}
+ $('#iv').onclick=async()=>{const b=$('#iv');b.disabled=true;try{await invoices()}catch(e){console.error(e);toast('Could not save the invoices from this file.')}b.disabled=false};
  $('#pr').onclick=async()=>{const b=$('#pr');b.disabled=true;try{const r=await pages();if(r){await printImgs(r.out,r.o.pw,r.o.ph);done=true}}catch(e){console.error(e);toast('Something went wrong while preparing the print.')}b.disabled=false;$('#cn').hidden=true;summ()};
- HD.take().then(fs=>{fs=fs.filter(f=>/pdf/i.test(f.type)||/\.pdf$/i.test(f.name));if(fs.length)load(fs)});segAll();prev()}
+ HD.take().then(fs=>{fs=fs.filter(f=>/pdf/i.test(f.type)||/\.pdf$/i.test(f.name));if(fs.length)load(fs)});
+ /* LabelKaat installed as an app: "Open with" on a PDF file */
+ if('launchQueue'in window)launchQueue.setConsumer(async l=>{if(l.files&&l.files.length)load(await Promise.all(l.files.map(f=>f.getFile())))});
+ try{const u=sessionStorage.getItem('lk.us');if(u){$('#us').value=u;sessionStorage.removeItem('lk.us')}}catch(e){}segAll();prev()}
 
 function printImgs(blobs,w,h){return new Promise(res=>{const urls=blobs.map(b=>URL.createObjectURL(b)),st=document.createElement('style'),pa=document.createElement('div');pa.id='pa';
  st.textContent=`#pa{display:none}@media print{@page{size:${w}in ${h}in;margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important}body>*:not(#pa){display:none!important}#pa{display:block!important}#pa .p{width:${w}in;height:calc(${h}in - .02in);overflow:hidden;break-after:page;page-break-after:always}#pa .p:last-child{break-after:auto;page-break-after:auto}#pa img{display:block;width:100%;height:100%;max-width:none}}`;
@@ -167,12 +186,17 @@ function initSmart(){const el=$('#smart');if(!el)return;
  const show=fs=>{const pdf=fs.filter(f=>/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)),img=fs.filter(f=>/^image\//.test(f.type));if(!pdf.length&&!img.length)return toast('Only PDF files and photos work here.');
   const kind=pdf.length>=img.length?'pdf':'img',use=kind==='pdf'?pdf:img,[m,...o]=TL[kind];$('#sg').innerHTML=`<div class="grp"><h4>${use.length===1?esc(use[0].name):use.length+(kind==='pdf'?' PDF files':' photos')}. What next?</h4><button type="button" class="btn v" data-u="${m[0]}">${ic(m[1])}${m[2]}</button><div class="tiles">${o.map(([u,i,l])=>`<button type="button" class="tile" data-u="${u}">${ic(i)}${l}</button>`).join('')}</div></div>`;
   $('#sg').onclick=async e=>{const b=e.target.closest('[data-u]');if(b){await HD.put(use);location.href=b.dataset.u}}};
- $('#file').onchange=e=>{show([...e.target.files]);e.target.value=''};dropZone($('#dz'),show)}
+ $('#file').onchange=e=>{show([...e.target.files]);e.target.value=''};dropZone($('#dz'),show);
+ if(/[?&]shared/.test(location.search))HD.take().then(fs=>fs.length?show(fs):toast('That file did not arrive. Choose it here instead.'))}
 
-function initConnect(){const st=$('#cst');let got=false;
- const take=async d=>{if(got)return;got=true;try{let blob=d.blob;if(!blob&&d.b64){const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);blob=new Blob([u],{type:d.type||'application/pdf'})}const f=new File([blob],d.name||'label.pdf',{type:d.type||'application/pdf'});await HD.put([f]);st.textContent='Got it. Opening your labels…';location.replace('labels.html')}catch(e){got=false;st.textContent='Could not receive the file. Download the PDF and drop it on the next page.'}};
- addEventListener('message',e=>{const d=e.data;if(!d||d.lk!=='file')return;if(e.source!==window&&e.source!==window.opener)return;if(e.source&&e.source!==window){try{e.source.postMessage({lk:'ack'},e.origin)}catch(x){}}take(d)});
- setTimeout(()=>{if(!got)st.innerHTML='Nothing arrived. <a href="labels.html">Open the label tool</a> and drop your PDF there.'},15000)}
+function initConnect(){const st=$('#cst');let got=false;const sorry=w=>{const M={none:'No PDF was found on that page.',block:'That website did not allow the PDF to be read.'};$('h1').textContent='The PDF could not be opened';st.innerHTML=(M[w]||'Nothing arrived.')+' Download the PDF to your device, then drop it in the label tool.<br><a class="btn v" style="margin-top:16px" href="labels.html">Open the label tool</a>'};
+ const take=async d=>{if(got)return;got=true;try{let blob=d.blob;if(!blob&&d.b64){const bin=atob(d.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);blob=new Blob([u],{type:d.type||'application/pdf'})}const f=new File([blob],d.name||'label.pdf',{type:d.type||'application/pdf'});await HD.put([f]);st.textContent='Got it. Opening your file…';location.replace(/^[a-z0-9-]+\.html$/.test(d.to||'')?d.to:'labels.html')}catch(e){got=false;st.textContent='Could not receive the file. Download the PDF and drop it on the next page.'}};
+ addEventListener('message',e=>{const d=e.data;if(!d||!['file','none','wait'].includes(d.lk))return;if(e.source!==window&&e.source!==window.opener)return;if(d.lk==='wait'){if(!got)st.textContent='Reading the PDF from the other tab…';return}if(e.source&&e.source!==window){try{e.source.postMessage({lk:'ack'},e.origin)}catch(x){}}if(d.lk==='none'){if(!got){got=true;sorry(d.why)}return}take(d)});
+ setTimeout(()=>{if(!got)sorry()},25000)}
+/* ---------- Extension page: app install and bookmark button ---------- */
+function initExt(){const bm=$('#bm'),say=$('#bms');if(bm){bm.addEventListener('click',e=>{e.preventDefault();const d=$('#bmd');d.classList.remove('go');void d.offsetWidth;d.classList.add('go');say.textContent='Drag this button, do not click it. Hold it and drop it on the bookmarks bar at the top of Chrome.'});
+  bm.addEventListener('dragend',()=>{say.textContent='If the button is on your bookmarks bar now, open a label PDF and click it there.'});
+  $('#bmc').onclick=async()=>{const u=bm.href;try{await navigator.clipboard.writeText(u)}catch(e){const a=document.createElement('textarea');a.value=u;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('Code copied. Paste it as the bookmark address.')}}}
 /* ---------- Card Maker ---------- */
 function initCards(){const SUG=[['Honest review','Enjoyed your order?','Please leave an honest review. Thank you!'],['Thank you','Thank you!','We pack every order with care.'],['Need help?','Need help?','Message us before returning. We will fix it.'],['Storage tip','Storage tip','Keep in a cool, dry place. Seal the pack after use.']];
  let cur={...(cards().find(c=>c.id===activeId())||cards()[0])},t;
@@ -209,4 +233,4 @@ async function needPdf(){try{const m=await import('./lib/pdf.min.mjs');window.pd
 async function need(k){for(const u of LIBS[k])try{await addJs(u);return u}catch(e){}return null}
 (async()=>{site();const fail=()=>{$('#app').innerHTML='<div class="box"><p><b>The PDF engine could not load.</b> Check your internet connection and reload this page.</p></div>'};
  if(['amazon','flipkart','meesho','labels'].includes(PAGE)){if(!await needPdf()||!await need('lib'))return fail();initCrop(PAGE==='labels'?'auto':PAGE);if(/from=extension/.test(location.search))toast('The extension could not read that PDF. Drop it here instead.')}
- if(PAGE==='home'||PAGE==='tools')initSmart();if(PAGE==='connect')initConnect();if(PAGE==='cards')initCards()})();
+ if(PAGE==='home'||PAGE==='tools')initSmart();if(PAGE==='connect')initConnect();if(PAGE==='ext')initExt();if(PAGE==='cards')initCards()})();
