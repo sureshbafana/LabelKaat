@@ -8,6 +8,7 @@
 - [Meesho label crop](https://sureshbafana.github.io/LabelKaat/meesho.html): Automatic crop for Meesho PDFs.
 
 ## QR & barcode
+- [Premium QR studio](https://sureshbafana.github.io/LabelKaat/custom-qr-code-generator.html): Your photo inside the code, gold and designer looks.
 - [QR & barcode studio](https://sureshbafana.github.io/LabelKaat/barcode-qr-generator.html): Links, Wi-Fi, contacts, EAN-13 and Code 128.
 - [UPI payment QR](https://sureshbafana.github.io/LabelKaat/upi-qr-code-generator.html): Your UPI ID on a printable counter card.
 - [WhatsApp link & QR](https://sureshbafana.github.io/LabelKaat/whatsapp-qr-link-generator.html): Click-to-chat link with a ready message.
@@ -23,12 +24,15 @@
 ## PDF
 - [Merge PDF](https://sureshbafana.github.io/LabelKaat/merge-pdf.html): Join many PDFs into one file.
 - [Split PDF](https://sureshbafana.github.io/LabelKaat/split-pdf.html): Pick pages from previews and save them.
+- [Rotate PDF](https://sureshbafana.github.io/LabelKaat/rotate-pdf.html): Turn sideways pages the right way up.
+- [Stamp & sign PDF](https://sureshbafana.github.io/LabelKaat/sign-pdf.html): Put your signature or shop stamp on a PDF.
 - [Compress PDF](https://sureshbafana.github.io/LabelKaat/compress-pdf.html): A smaller file for email and portals.
 - [Image to PDF](https://sureshbafana.github.io/LabelKaat/image-to-pdf.html): Photos in order, as one PDF.
 - [PDF to image](https://sureshbafana.github.io/LabelKaat/pdf-to-image.html): Every page as a JPG or PNG.
 
 ## Image
 - [Image resizer](https://sureshbafana.github.io/LabelKaat/image-resizer.html): Exact pixel size for product photos.
+- [Background remover](https://sureshbafana.github.io/LabelKaat/background-remover.html): Cut out the product on a white or clear background.
 - [Compress image](https://sureshbafana.github.io/LabelKaat/compress-image.html): Get a photo under 50, 100 or 200 KB.
 - [Image converter](https://sureshbafana.github.io/LabelKaat/image-converter.html): JPG, PNG and WebP, many at once.
 - [Passport photo](https://sureshbafana.github.io/LabelKaat/passport-photo-maker.html): A print sheet of passport-size photos.
